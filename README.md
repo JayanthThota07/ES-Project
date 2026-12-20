@@ -1,60 +1,88 @@
 # ES Wallet
 
-ES (`Ethereum`,`Solana`) Wallet is a React-based application for generating and managing cryptocurrency wallets for Solana and Ethereum. It allows users to generate new wallets or import them using a 12-word mnemonic phrase. The application includes features like secure key visibility toggling, wallet type selection, and clipboard functionality.
+**One recovery phrase, every account.** ES Wallet is a fully client-side HD wallet generator for **E**thereum and **S**olana. It creates a BIP-39 recovery phrase (or imports yours) and derives as many Solana and Ethereum accounts from it as you want. The addresses match the ones Phantom and MetaMask show for the same phrase.
+
+![ES Wallet screenshot](docs/screenshot.webp)
+
+> ⚠️ **Educational project.** Keys are stored unencrypted in your browser's `localStorage`. Don't use phrases generated here to hold real funds.
 
 ## Features
 
-* Generate Wallet – Create a new Solana or Ethereum wallet.
+- **Create or import** a 12 or 24-word BIP-39 recovery phrase, with live validation (word count + checksum)
+- **Hierarchical deterministic accounts**: derive unlimited accounts per chain from one phrase
+- **Wallet-compatible derivation paths**
+  - Solana: `m/44'/501'/{account}'/0'` (Phantom, Solflare, Backpack)
+  - Ethereum: `m/44'/60'/0'/0/{account}` (MetaMask, Ledger Live)
+- **Privacy by default**: the phrase is blurred and private keys are masked until you reveal them
+- One-click copy, phrase download, and block-explorer links (Solscan / Etherscan)
+- Confirmation dialogs before destructive actions
+- Persists to `localStorage`, so wallets survive a page reload
+- Responsive, dark UI with subtle motion
 
-* Import Wallet – Paste a 12-word recovery phrase to regenerate the wallet.
+## Tech stack
 
-* Toggle Visibility – Show or hide private keys and mnemonics securely.
+| Area      | Tools                                                       |
+| --------- | ----------------------------------------------------------- |
+| UI        | React 19, Tailwind CSS 4, Framer Motion, Radix UI, Lucide   |
+| Crypto    | ethers v6 (BIP-39, BIP-32, secp256k1), ed25519-hd-key (SLIP-10), tweetnacl (ed25519), bs58 |
+| Tooling   | Vite 6, Vitest, ESLint                                      |
 
-* Copy to Clipboard – Instantly copy public/private keys and mnemonic.
+## Getting started
 
-* Local Storage Support – Wallets are saved locally in your browser.
-  
-## Installation
-1. Ensure you have Node.js and npm installed on your machine.  
-2. Clone the repository or add the component to your existing React project.
-3. Install the required dependencies.
-   
-   ```
-   npm install
-   ```
-## Dependencies
-   ```
-   npm install tweetnacl bip39 ed25519-hd-key @solana/web3.js ethers sonner lucide-react
-   ```
-##  State Management
-* `mnemonic`:	Stores the 12-word recovery phrase
-* `wallets`:	List of generated wallet objects
-* `pathType`:	Tracks which chain is selected: Solana (`501`) or Ethereum (`60`)
-* `visiblePrivateKeys`:	Boolean array to toggle private key visibility
+```bash
+git clone https://github.com/JayanthThota07/ES-Project.git
+cd ES-Project
+npm install
+npm run dev
+```
 
-## How It Works
-1. Generating a Wallet:
-   * User enters or generates a valid 12-word mnemonic.
+Then open http://localhost:5173.
 
-   * Based on the selected chain (`501` for Solana or `60` for Ethereum), the app:
+| Script            | What it does                        |
+| ----------------- | ----------------------------------- |
+| `npm run dev`     | Start the dev server with HMR       |
+| `npm run build`   | Production build into `dist/`       |
+| `npm run preview` | Serve the production build locally  |
+| `npm test`        | Run the derivation unit tests       |
+| `npm run lint`    | Lint the codebase                   |
 
-   * Derives a wallet using `bip39`, `ed25519-hd-key`, and chain-specific logic.
+## How it works
 
-   * Displays the public and private keys in the UI.
+```
+recovery phrase ──BIP-39──▶ 512-bit seed
+                               │
+          ┌────────────────────┴────────────────────┐
+   SLIP-10 (ed25519)                         BIP-32 (secp256k1)
+   m/44'/501'/i'/0'                          m/44'/60'/0'/0/i
+          │                                          │
+   tweetnacl keypair                          ethers HDNodeWallet
+   base58 address + secret key                0x address + hex private key
+```
 
-   * Saves the wallet in `localStorage`.
-2. Importing a Wallet:
-   * Enter an existing 12-word phrase.
-   * Press "Add Wallet" to derive and display the matching keys.
-3. Visibility Toggle:
-   * Allows users to hide or reveal private keys and mnemonic for security.
+All the derivation logic is in [`src/lib/wallet.js`](src/lib/wallet.js), kept as pure functions so it's easy to test. [`src/lib/wallet.test.js`](src/lib/wallet.test.js) checks it against the well-known Hardhat development mnemonic (`test test … junk`). For example, Ethereum account 0 must be `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`, the same address MetaMask gives.
 
-4. Copy to Clipboard:
-   * Click to copy public key, private key, or mnemonic using the native clipboard API with a toast notification.
+### Project structure
 
-## Preview
+```
+src/
+├── App.jsx                  # Layout, hero, app state (phrase + wallets)
+├── components/
+│   ├── SecretPhrase.jsx     # Step 1: create / import / reveal the phrase
+│   ├── WalletManager.jsx    # Step 2: derive, list and manage wallets
+│   ├── ChainIcon.jsx
+│   ├── Navbar.jsx, Footer.jsx
+│   └── ui/                  # Button, ConfirmDialog, Toaster
+└── lib/
+    ├── wallet.js            # Chain config + key derivation
+    ├── wallet.test.js
+    ├── useLocalStorage.js
+    └── clipboard.js
+```
 
-* Coming Soon!!
+## Deployment
 
+A GitHub Actions workflow ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) builds the app and publishes it to **GitHub Pages** on every push to `master`. To turn it on, go to **Settings → Pages → Build and deployment** in the repo and set **Source** to **GitHub Actions**.
 
-  
+## Author
+
+Built by **Jayanth**.
