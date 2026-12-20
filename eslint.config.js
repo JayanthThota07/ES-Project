@@ -32,7 +32,7 @@ export default [
     },
   },
   {
-    files: ['vite.config.js', '**/*.test.js'],
+    files: ['vite.config.js', '**/*.test.{js,jsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.node } },
   },
 ]

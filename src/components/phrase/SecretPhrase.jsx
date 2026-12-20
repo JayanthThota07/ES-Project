@@ -2,10 +2,11 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Copy, Download, Eye, EyeOff, KeyRound, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import Button from "./ui/Button";
-import ConfirmDialog from "./ui/ConfirmDialog";
-import { copyToClipboard } from "../lib/clipboard";
-import { createMnemonic, isValidMnemonic, normalizeMnemonic } from "../lib/wallet";
+import Button from "../ui/Button";
+import ConfirmDialog from "../ui/ConfirmDialog";
+import CreatePassword from "../vault/CreatePassword";
+import { copyToClipboard } from "../../lib/clipboard";
+import { createMnemonic, isValidMnemonic, normalizeMnemonic } from "../../lib/wallet";
 
 function SetupView({ onMnemonic }) {
   const [mode, setMode] = useState("generate");
@@ -22,7 +23,7 @@ function SetupView({ onMnemonic }) {
       return;
     }
     onMnemonic(normalizeMnemonic(input));
-    toast.success("Recovery phrase imported");
+    toast.success("Recovery phrase accepted");
   };
 
   return (
@@ -172,7 +173,7 @@ function PhraseView({ mnemonic, onReset }) {
             </Button>
           }
           title="Forget this recovery phrase?"
-          description="This removes the phrase and every wallet derived from it from this browser. Make sure you've backed it up — there is no way to recover it."
+          description="This deletes the encrypted phrase and every wallet derived from it from this browser. Make sure you've backed it up — there is no way to recover it."
           confirmLabel="Forget phrase"
           onConfirm={onReset}
         />
@@ -181,7 +182,29 @@ function PhraseView({ mnemonic, onReset }) {
   );
 }
 
-export default function SecretPhrase({ mnemonic, onMnemonic, onReset }) {
+const DESCRIPTIONS = {
+  setup: "Generate a new BIP-39 phrase, or import one you already have.",
+  password: "Protect your phrase with a password before it's saved.",
+  phrase: "Every wallet below is derived from this phrase. Anyone who has it controls the funds.",
+};
+
+/**
+ * Step 1. Shows one of three views:
+ * - setup: create or import a phrase (no phrase yet)
+ * - password: choose the password that encrypts `pendingMnemonic`
+ * - phrase: reveal / back up the saved `mnemonic`
+ */
+export default function SecretPhrase({
+  mnemonic,
+  pendingMnemonic,
+  migrating,
+  onMnemonic,
+  onCreatePassword,
+  onCancelPending,
+  onReset,
+}) {
+  const view = mnemonic ? "phrase" : pendingMnemonic ? "password" : "setup";
+
   return (
     <section className="rounded-2xl border border-white/10 bg-neutral-900/60 p-5 sm:p-7">
       <div className="mb-6 flex items-start gap-4">
@@ -189,28 +212,24 @@ export default function SecretPhrase({ mnemonic, onMnemonic, onReset }) {
           1
         </span>
         <div>
-          <h2 className="text-lg font-semibold">Recovery phrase</h2>
-          <p className="text-sm text-neutral-400">
-            {mnemonic
-              ? "Every wallet below is derived from this phrase. Anyone who has it controls the funds."
-              : "Generate a new BIP-39 phrase, or import one you already have."}
-          </p>
+          <h2 className="text-lg font-semibold">{view === "password" ? "Set a password" : "Recovery phrase"}</h2>
+          <p className="text-sm text-neutral-400">{DESCRIPTIONS[view]}</p>
         </div>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={mnemonic ? "phrase" : "setup"}
+          key={view}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.2 }}
         >
-          {mnemonic ? (
-            <PhraseView mnemonic={mnemonic} onReset={onReset} />
-          ) : (
-            <SetupView onMnemonic={onMnemonic} />
+          {view === "phrase" && <PhraseView mnemonic={mnemonic} onReset={onReset} />}
+          {view === "password" && (
+            <CreatePassword onCreate={onCreatePassword} onBack={migrating ? undefined : onCancelPending} migrating={migrating} />
           )}
+          {view === "setup" && <SetupView onMnemonic={onMnemonic} />}
         </motion.div>
       </AnimatePresence>
     </section>

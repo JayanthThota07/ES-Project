@@ -6,7 +6,7 @@ export default function Footer() {
           <span className="font-medium text-neutral-300">ES Wallet</span> · Built by{" "}
           <span className="font-medium text-neutral-300">Jayanth</span>
         </p>
-        <p>React · Vite · Tailwind · ethers · tweetnacl</p>
+        <p>React · Vite · Tailwind · Web Crypto · ethers · tweetnacl</p>
       </div>
     </footer>
   );

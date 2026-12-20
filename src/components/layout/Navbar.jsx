@@ -1,3 +1,5 @@
+import { Lock } from "lucide-react";
+
 const REPO_URL = "https://github.com/JayanthThota07/ES-Project";
 
 const GithubIcon = (props) => (
@@ -6,7 +8,7 @@ const GithubIcon = (props) => (
   </svg>
 );
 
-export default function Navbar() {
+export default function Navbar({ onLock }) {
   return (
     <header className="sticky top-0 z-30 border-b border-white/5 bg-neutral-950/70 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
@@ -16,15 +18,27 @@ export default function Navbar() {
             ES <span className="text-neutral-400">Wallet</span>
           </span>
         </a>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-neutral-300 transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <GithubIcon className="size-4" />
-          <span className="hidden sm:inline">Source</span>
-        </a>
+        <div className="flex items-center gap-2">
+          {onLock && (
+            <button
+              onClick={onLock}
+              title="Lock wallet"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-neutral-300 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              <Lock className="size-4" />
+              <span className="hidden sm:inline">Lock</span>
+            </button>
+          )}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-neutral-300 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <GithubIcon className="size-4" />
+            <span className="hidden sm:inline">Source</span>
+          </a>
+        </div>
       </nav>
     </header>
   );
